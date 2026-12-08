@@ -86,7 +86,7 @@ final class Curly_Site_Tools {
 		$this->register_toggle(
 			'ios_background_fix',
 			__( 'iOS background-attachment fix', 'curly-site-tools' ),
-			__( 'On iOS, swap .fixed-bg elements to .scroll-bg (parallax fix).', 'curly-site-tools' ),
+			__( 'On iOS and iPadOS, swap .fixed-bg elements to .scroll-bg (parallax fix).', 'curly-site-tools' ),
 			true
 		);
 		$this->register_toggle(
