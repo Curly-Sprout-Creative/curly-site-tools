@@ -73,39 +73,52 @@ function curly_site_tools_bust_post_count_on_sticky_change( $option, $old_value,
  *
  * @return int
  */
-function get_3month_post_count() {
-	$cached = get_transient( CURLY_SITE_TOOLS_COUNT_TRANSIENT );
-	if ( false !== $cached ) {
-		return (int) $cached;
-	}
+if ( ! function_exists( 'get_3month_post_count' ) ) {
+	/**
+	 * Count posts published in the last 3 months OR sticky posts.
+	 *
+	 * Uses only post IDs (no full post objects) and caches the result in a
+	 * transient so the query does not run on every page load.
+	 *
+	 * Guarded by function_exists() because older Fluent Snippets installs may
+	 * still have snippet 20 active while CST is being rolled out.
+	 *
+	 * @return int
+	 */
+	function get_3month_post_count() {
+		$cached = get_transient( CURLY_SITE_TOOLS_COUNT_TRANSIENT );
+		if ( false !== $cached ) {
+			return (int) $cached;
+		}
 
-	$recent_args = array(
-		'post_type'           => 'post',
-		'posts_per_page'      => -1,
-		'fields'              => 'ids',
-		'date_query'          => array(
-			array(
-				'after'     => '3 months ago',
-				'inclusive' => true,
+		$recent_args = array(
+			'post_type'           => 'post',
+			'posts_per_page'      => -1,
+			'fields'              => 'ids',
+			'date_query'          => array(
+				array(
+					'after'     => '3 months ago',
+					'inclusive' => true,
+				),
 			),
-		),
-		'ignore_sticky_posts' => true,
-		'no_found_rows'       => true,
-	);
+			'ignore_sticky_posts' => true,
+			'no_found_rows'       => true,
+		);
 
-	$recent_query = new WP_Query( $recent_args );
-	$recent_ids   = $recent_query->posts;
+		$recent_query = new WP_Query( $recent_args );
+		$recent_ids   = $recent_query->posts;
 
-	$sticky_ids = get_option( 'sticky_posts' );
-	if ( ! is_array( $sticky_ids ) ) {
-		$sticky_ids = array();
+		$sticky_ids = get_option( 'sticky_posts' );
+		if ( ! is_array( $sticky_ids ) ) {
+			$sticky_ids = array();
+		}
+
+		$combined_ids        = array_merge( $recent_ids, $sticky_ids );
+		$unique_combined_ids = array_unique( $combined_ids );
+		$count               = count( $unique_combined_ids );
+
+		set_transient( CURLY_SITE_TOOLS_COUNT_TRANSIENT, $count, CURLY_SITE_TOOLS_COUNT_EXPIRATION );
+
+		return $count;
 	}
-
-	$combined_ids         = array_merge( $recent_ids, $sticky_ids );
-	$unique_combined_ids  = array_unique( $combined_ids );
-	$count                = count( $unique_combined_ids );
-
-	set_transient( CURLY_SITE_TOOLS_COUNT_TRANSIENT, $count, CURLY_SITE_TOOLS_COUNT_EXPIRATION );
-
-	return $count;
 }
