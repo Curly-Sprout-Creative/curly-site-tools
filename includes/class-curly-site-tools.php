@@ -98,6 +98,7 @@ final class Curly_Site_Tools {
 
 		$includes = array(
 			'admin-roles.php',
+			'backup-access.php',
 			'disable-comments.php',
 			'disable-gutenberg.php',
 			'disable-update-emails.php',

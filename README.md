@@ -25,6 +25,7 @@ updates can be distributed via GitHub Releases (see "Updates" below).
 | Cloudflare Turnstile on forms | — | Replaces Breakdance's Google reCAPTCHA with Cloudflare Turnstile. Prints the widget inside every Breakdance/Oxygen form, verifies the token server-side on submit, and stops Breakdance loading the reCAPTCHA script. The widget uses `data-appearance="interaction-only"`, so it is invisible to normal visitors and only appears if Cloudflare requires a challenge (works best with a **Managed** widget mode). Requires a Site Key + Secret Key below. No-op when the keys are blank or on non-Oxygen sites. |
 | Host Google Fonts locally | — | Downloads the Google Fonts CSS and its woff2 files into `uploads/curly-site-tools/fonts/` and serves them from this site, so visitors never contact `fonts.googleapis.com`. Builds automatically when the settings page is opened; re-run from **Tools > Curly Site Tools → Fetch / refresh fonts**. |
 | Local business structured data | — | Adds a schema.org **LocalBusiness** entity (name, street/city/region/postal/country, phone, price range, lat/long, opening hours, social profiles) so a physical location can be matched to the site. Merges onto The SEO Framework's existing `Organization` node (matched by `@id`) when TSF is active, otherwise prints its own `application/ld+json` block. **Opt-in and default off** — nothing is output until the toggle is on and a name + street address are filled in. |
+| Site Backups download page | — | **Default off.** Adds a "Site Backups" admin page and `curly_backup_download` capability for Site Admins: lists UpdraftPlus backup points and streams download-only copies (no restore/create/delete/settings). Also runs a daily local-retention janitor that keeps the newest local set(s) and never deletes the only remaining backup. UpdraftPlus stays administrator-only; `site_admin` never receives `updraft_user_can_manage`. |
 
 ### Not a toggle
 
@@ -42,6 +43,7 @@ curly-site-tools/
 ├── includes/                   # One file per concern
 │   ├── class-curly-site-tools.php  # Toggle registry + Tools admin page
 │   ├── admin-roles.php             # 1 + 19
+│   ├── backup-access.php           # Site Backups download page + local janitor
 │   ├── disable-comments.php        # 9
 │   ├── disable-gutenberg.php       # 5
 │   ├── disable-update-emails.php   # 6

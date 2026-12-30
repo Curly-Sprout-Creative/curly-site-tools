@@ -25,6 +25,12 @@ delete_option( 'curly_site_tools_enabled' );
 // Remove the configurable upload-limit option.
 delete_option( 'curly_site_tools_upload_limit_mb' );
 
+// Remove backup-access option + janitor cron.
+delete_option( 'curly_site_tools_backup_local_retain' );
+if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+	wp_clear_scheduled_hook( 'curly_site_tools_backup_janitor' );
+}
+
 // Remove Turnstile keys and local Google Fonts state.
 delete_option( 'curly_site_tools_turnstile_site_key' );
 delete_option( 'curly_site_tools_turnstile_secret_key' );
