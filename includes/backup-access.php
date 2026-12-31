@@ -91,7 +91,7 @@ function curly_site_tools_backup_history() {
  * @return bool
  */
 function curly_site_tools_backup_entity_allowed( $entity ) {
-	if ( in_array( $entity, array( 'db', 'plugins', 'themes', 'uploads', 'others', 'wpcore' ), true ) ) {
+	if ( in_array( $entity, array( 'db', 'plugins', 'themes', 'uploads', 'others', 'wpcore', 'mu-plugins' ), true ) ) {
 		return true;
 	}
 	return (bool) preg_match( '/^db[0-9]+$/', $entity );
@@ -117,6 +117,8 @@ function curly_site_tools_backup_entity_label( $entity ) {
 			return __( 'Other files', 'curly-site-tools' );
 		case 'wpcore':
 			return __( 'WordPress core', 'curly-site-tools' );
+		case 'mu-plugins':
+			return __( 'Must-use plugins', 'curly-site-tools' );
 	}
 	if ( preg_match( '/^db([0-9]+)$/', $entity, $matches ) ) {
 		/* translators: %s: database number. */
