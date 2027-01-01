@@ -281,9 +281,10 @@ final class Curly_Site_Tools {
 			return;
 		}
 		$this->admin_page_registered = true;
+		$brand = function_exists( 'curly_site_tools_brand_name' ) ? curly_site_tools_brand_name() : __( 'Curly Site Tools', 'curly-site-tools' );
 		add_management_page(
-			__( 'Curly Site Tools', 'curly-site-tools' ),
-			__( 'Curly Site Tools', 'curly-site-tools' ),
+			$brand,
+			$brand,
 			'manage_options',
 			'curly-site-tools',
 			array( $this, 'render_admin_page' )
@@ -371,7 +372,7 @@ final class Curly_Site_Tools {
 		$this->maybe_load_options();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Curly Site Tools', 'curly-site-tools' ); ?></h1>
+			<h1><?php echo esc_html( function_exists( 'curly_site_tools_brand_name' ) ? curly_site_tools_brand_name() : __( 'Curly Site Tools', 'curly-site-tools' ) ); ?></h1>
 			<p><?php esc_html_e( 'Enable or disable each site-level change below. Changes apply site-wide.', 'curly-site-tools' ); ?></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( self::OPTION_GROUP ); ?>

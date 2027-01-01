@@ -20,16 +20,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 curly_site_tools_register_toggle(
 	'backup_access',
 	__( 'Site Backups download page', 'curly-site-tools' ),
-	__( 'Add a "Site Backups" page where Site Admins can download the latest UpdraftPlus backup files (download only; restores are handled by Curly Sprout).', 'curly-site-tools' ),
+	__( 'Add a "Site Backups" page where Site Admins can download the latest UpdraftPlus backup files (download only; restores are handled by the site team).', 'curly-site-tools' ),
 	false,
 	array(
-		'field' => array(
-			'label'       => __( 'Local backup sets to keep', 'curly-site-tools' ),
-			'option'      => 'curly_site_tools_backup_local_retain',
-			'min'         => 1,
-			'step'        => 1,
-			'default'     => 1,
-			'description' => __( 'Newest local sets kept on the server. The newest set is never deleted (always keeps at least one backup).', 'curly-site-tools' ),
+		'fields' => array(
+			array(
+				'label'       => __( 'Local backup sets to keep', 'curly-site-tools' ),
+				'option'      => 'curly_site_tools_backup_local_retain',
+				'min'         => 1,
+				'step'        => 1,
+				'default'     => 1,
+				'description' => __( 'Newest local sets kept on the server. The newest set is never deleted (always keeps at least one backup).', 'curly-site-tools' ),
+			),
+			array(
+				'type'        => 'text',
+				'label'       => __( 'Restore contact email', 'curly-site-tools' ),
+				'option'      => 'curly_site_tools_backup_restore_email',
+				'default'     => 'grant@curlysproutcreative.com',
+				'placeholder' => 'grant@curlysproutcreative.com',
+				'description' => __( 'Shown on the Site Backups page for restore requests. Use grant@sdasteamboat.com on SDA-managed sites.', 'curly-site-tools' ),
+			),
 		),
 	)
 );
@@ -327,7 +337,11 @@ function curly_site_tools_render_backups_page() {
 		}
 	}
 
-	$contact_email = apply_filters( 'curly_site_tools_backup_restore_email', 'grant@curlysproutcreative.com' );
+	$contact_email = get_option( 'curly_site_tools_backup_restore_email', 'grant@curlysproutcreative.com' );
+	if ( ! is_string( $contact_email ) || ! is_email( $contact_email ) ) {
+		$contact_email = 'grant@curlysproutcreative.com';
+	}
+	$contact_email = apply_filters( 'curly_site_tools_backup_restore_email', $contact_email );
 	$latest_key    = ! empty( $sets ) ? (int) array_key_first( $sets ) : 0;
 	$age_seconds   = $latest_key ? ( time() - $latest_key ) : null;
 	?>
@@ -341,7 +355,7 @@ function curly_site_tools_render_backups_page() {
 				<?php
 				printf(
 					/* translators: %s: contact email link. */
-					esc_html__( 'Need to restore your site from a backup? Downloads are read-only copies — restores are handled by our team. Contact %s and we will take care of it.', 'curly-site-tools' ),
+					esc_html__( 'Need to restore your site from a backup? Contact %s for assistance.', 'curly-site-tools' ),
 					'<a href="' . esc_url( 'mailto:' . antispambot( $contact_email ) . '?subject=' . rawurlencode( 'Site restore request' ) ) . '">' . esc_html( antispambot( $contact_email ) ) . '</a>'
 				);
 				?>
